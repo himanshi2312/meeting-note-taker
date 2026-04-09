@@ -1,0 +1,26 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      body { font-family: system-ui, sans-serif; width: 320px; padding: 10px; }
+      button { margin: 4px 8px 4px 0; padding: 6px 10px; }
+      .hint { font-size: 12px; color: #444; margin-top: 8px; line-height: 1.35; }
+    </style>
+  </head>
+  <body>
+    <h3>Meeting capture</h3>
+    <p class="hint">
+      <strong>Before Start:</strong> run the backend
+      <code>python -m uvicorn server:app --reload --port 8000</code>.
+      Open Meet / Teams <em>in this browser</em>, keep that tab focused, click Start.
+      If you see the picker: <strong>Chrome Tab</strong> → meeting tab →
+      <strong>Share tab audio</strong>. Recording uses a small video track so Chrome
+      can mux WebM reliably (normal).
+    </p>
+    <button id="start">Start recording</button>
+    <button id="stop">Stop &amp; upload</button>
+    <p id="status" class="hint"></p>
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,19 @@
+.env
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Generated app outputs
+out/
+notes/
+temp_uploads/
+latest_result.json
+
+# Local virtual envs
+.venv/
+venv/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db

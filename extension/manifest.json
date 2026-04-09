@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Meeting Notes AI",
+  "version": "1.0",
+  "permissions": ["activeTab", "tabCapture", "tabs"],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "host_permissions": ["http://localhost:8000/*"]
+}
