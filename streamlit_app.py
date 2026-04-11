@@ -59,7 +59,7 @@ def main() -> None:
 
     if st.button("Load latest capture result"):
         try:
-            res = requests.get("https://your-app.onrender.com/latest")
+            res = requests.get("https://ai-notetaker-4vq4.onrender.com/latest")
 
             if res.status_code != 200:
                 raise Exception(res.text)
