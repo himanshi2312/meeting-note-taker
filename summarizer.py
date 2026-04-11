@@ -1,11 +1,8 @@
-from google import genai
 import os
 
+from sarvamai import SarvamAI
 
-# client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
-
-PROMPT_TEMPLATE = """
-You are an AI meeting assistant.
+PROMPT_TEMPLATE = """You are an AI meeting assistant.
 
 Given the following transcript, generate structured notes:
 
@@ -15,40 +12,40 @@ Given the following transcript, generate structured notes:
 4. Decisions Made (if any)
 
 Transcript:
-{transcript}
-"""
-def summarize_transcript(transcript: str) -> dict:
-    api_key = os.getenv("GEMINI_API_KEY")
+{transcript}"""
 
-    if not api_key:
-        return {"summary_text": "⚠️ Gemini API key not set"}
+
+def summarize_transcript(transcript: str, *, api_key: str | None = None) -> dict:
+    """Summarize transcript (default: sarvam-105b)."""
+    key = (api_key or "").strip() or os.environ.get(
+        "SARVAM_API_KEY", "").strip()
+    if not key:
+        return {"summary_text": "⚠️ Sarvam API key not set (SARVAM_API_KEY)"}
+
+    model = os.environ.get(
+        "SARVAM_LLM_MODEL", "sarvam-105b").strip() or "sarvam-105b"
+    prompt = PROMPT_TEMPLATE.format(transcript=transcript)
 
     try:
-        client = genai.Client(api_key=api_key)
-
-        prompt = PROMPT_TEMPLATE.format(transcript=transcript)
-        preferred_model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
-        fallback_models = [preferred_model, "gemini-2.0-flash", "gemini-2.0-flash-001"]
-        response = None
-        last_error = None
-        for model_name in fallback_models:
-            try:
-                response = client.models.generate_content(
-                    model=model_name,
-                    contents=prompt,
-                )
-                break
-            except Exception as model_error:
-                last_error = model_error
-                continue
-        if response is None:
-            raise last_error if last_error else RuntimeError("No Gemini model available")
-
-        return {
-            "summary_text": response.text
-        }
-
+        client = SarvamAI(api_subscription_key=key)
+        response = client.chat.completions(
+            model=model,
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.4,
+            top_p=1,
+            max_tokens=4096,
+        )
+        choice = response.choices[0] if response.choices else None
+        content = getattr(getattr(choice, "message", None),
+                          "content", None) if choice else None
+        if not content and isinstance(response, dict):
+            choices = response.get("choices") or []
+            if choices:
+                msg = choices[0].get("message") or {}
+                content = msg.get("content")
+        text = (content or "").strip()
+        if not text:
+            return {"summary_text": "⚠️ Sarvam LLM returned empty content"}
+        return {"summary_text": text}
     except Exception as e:
-        return {
-            "summary_text": f"⚠️ Gemini failed: {str(e)}"
-        }
+        return {"summary_text": f"⚠️ Sarvam LLM failed: {e}"}

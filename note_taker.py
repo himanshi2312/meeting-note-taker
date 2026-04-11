@@ -50,6 +50,7 @@ def _note_from_payload(
     *,
     mode: str,
     model: str,
+    api_key: str | None = None,
 ) -> str:
     lines: list[str] = []
     title = Path(source_name).stem.replace("_", " ").strip() or source_name
@@ -69,7 +70,7 @@ def _note_from_payload(
 
     if transcript:
         try:
-            summary_result = summarize_transcript(transcript)
+            summary_result = summarize_transcript(transcript, api_key=api_key)
             llm_summary = (summary_result.get("summary_text") or "").strip()
         except Exception as e:
             llm_summary = f"_(LLM summary failed: {e})_"
@@ -180,6 +181,7 @@ def run_note_job(
             payload,
             mode=mode,
             model=model,
+            api_key=api_key,
         )
         md_path: Path | None = None
         if save_markdown:
