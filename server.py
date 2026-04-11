@@ -71,3 +71,8 @@ def get_latest():
         return {"notes": [], "failed": []}
 
     return json.loads(RESULT_FILE.read_text(encoding="utf-8"))
+
+
+@app.get("/test")
+def test():
+    return {"msg": "working"}
