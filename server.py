@@ -59,6 +59,15 @@ async def upload_audio(file: UploadFile = File(...)):
     )
 
     payload = _json_safe_result(result)
-    RESULT_FILE.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    RESULT_FILE.write_text(json.dumps(
+        payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
     return payload
+
+
+@app.get("/latest")
+def get_latest():
+    if not RESULT_FILE.exists():
+        return {"notes": [], "failed": []}
+
+    return json.loads(RESULT_FILE.read_text(encoding="utf-8"))

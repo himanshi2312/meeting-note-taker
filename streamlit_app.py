@@ -1,13 +1,5 @@
-"""
-Local web UI for Sarvam batch note-taking (Streamlit).
-
-Run:  streamlit run streamlit_app.py
-
-Why Streamlit (not Vercel alone): batch jobs can run for minutes; Vercel serverless
-functions time out quickly unless you add a separate job queue + storage backend.
-"""
-
 from __future__ import annotations
+import requests
 
 import json
 import os
@@ -64,21 +56,19 @@ def main() -> None:
    approved integrations). You stay in the meeting; we capture the tab’s audio.
         """
     )
+
     if st.button("Load latest capture result"):
-        latest = Path("latest_result.json")
-        if not latest.is_file():
-            st.warning(
-                "No `latest_result.json` yet. Run the server, capture from the extension, then try again."
-            )
-        else:
-            try:
-                st.session_state.last_result = json.loads(
-                    latest.read_text(encoding="utf-8")
-                )
-                st.session_state.last_error = None
-                st.success("Loaded capture result.")
-            except Exception as e:
-                st.error(f"Could not read result: {e}")
+        try:
+            res = requests.get("https://your-app.onrender.com/latest")
+
+            if res.status_code != 200:
+                raise Exception(res.text)
+
+            st.session_state.last_result = res.json()
+            st.session_state.last_error = None
+            st.success("Loaded capture result.")
+        except Exception as e:
+            st.error(f"Could not fetch result: {e}")
 
     with st.sidebar:
 

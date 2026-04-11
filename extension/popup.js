@@ -176,7 +176,7 @@ document.getElementById("start").onclick = async () => {
       )}s)…`
     );
     try {
-      const res = await fetch("http://localhost:8000/upload", {
+      const res = await fetch("https://ai-notetaker-4vq4.onrender.com/upload", {
         method: "POST",
         body: formData,
       });

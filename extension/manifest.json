@@ -6,5 +6,5 @@
   "action": {
     "default_popup": "popup.html"
   },
-  "host_permissions": ["http://localhost:8000/*"]
+  "host_permissions": ["https://ai-notetaker-4vq4.onrender.com/*"]
 }
